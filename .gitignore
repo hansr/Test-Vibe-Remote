@@ -1,0 +1,6 @@
+# Diode Vibe — default; do not commit local secrets (override in repo if needed)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
