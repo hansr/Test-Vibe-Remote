@@ -1,0 +1,4 @@
+{
+  "format": "deploy.container_manifest.v1",
+  "start_command": "python3 -m http.server 8004 --bind 127.0.0.1"
+}

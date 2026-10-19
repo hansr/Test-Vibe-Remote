@@ -1,1 +1,719 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Diode Vibe</title></head><body><!-- diode-deploy-empty-site-placeholder --></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Diode Vibe — Ship sites that actually go live</title>
+  <meta name="description" content="Diode Vibe turns ideas into deployed static sites and apps on the Diode network — session workspaces, one-shot deploys, no mystery middlemen."/>
+  <style>
+    :root {
+      --ink: #0c1222;
+      --paper: #f4f0e6;
+      --cream: #fffaf0;
+      --ember: #ff5c2b;
+      --ember-deep: #c73a12;
+      --teal: #1a9b8e;
+      --teal-soft: #d4f0ec;
+      --line: rgba(12, 18, 34, 0.12);
+      --muted: #5a6478;
+      --shadow: 0 24px 60px rgba(12, 18, 34, 0.12);
+      --radius: 18px;
+      --font-display: "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-display);
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img, svg { display: block; max-width: 100%; }
+
+    .wrap {
+      width: min(1120px, calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    header.site {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--paper) 82%, transparent);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 0;
+      gap: 1rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, var(--ember), #ffb347 55%, var(--teal));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
+    }
+    .nav-links {
+      display: flex;
+      gap: 1.25rem;
+      align-items: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.7rem 1.15rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--cream);
+      box-shadow: 0 10px 24px rgba(12, 18, 34, 0.22);
+    }
+    .btn-primary:hover { background: #1a2438; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .btn-ember {
+      background: var(--ember);
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(255, 92, 43, 0.35);
+    }
+    .btn-ember:hover { background: var(--ember-deep); }
+
+    .hero {
+      padding: 4.5rem 0 3.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ember-deep);
+      background: #ffe8df;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ember);
+      box-shadow: 0 0 0 3px rgba(255, 92, 43, 0.25);
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 3.55rem);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      margin-bottom: 1rem;
+    }
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, var(--ember), #ff9a4a 40%, var(--teal));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lede {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 36rem;
+      margin-bottom: 1.75rem;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem 1.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .trust-row strong { color: var(--ink); font-weight: 700; }
+
+    .hero-card {
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: 28px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: -12% -8% auto auto;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(255,92,43,0.45), transparent 70%);
+      pointer-events: none;
+    }
+    .terminal {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: #151c2e;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .terminal-bar {
+      display: flex;
+      gap: 6px;
+      padding: 0.65rem 0.85rem;
+      background: rgba(255,255,255,0.04);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .terminal-bar span {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3d4660;
+    }
+    .terminal-bar span:nth-child(1) { background: #ff5c5c; }
+    .terminal-bar span:nth-child(2) { background: #ffc14a; }
+    .terminal-bar span:nth-child(3) { background: #3dd68c; }
+    .terminal pre {
+      padding: 1rem 1.1rem 1.2rem;
+      color: #b8c0d4;
+      white-space: pre-wrap;
+      line-height: 1.65;
+    }
+    .terminal .ok { color: #3dd68c; }
+    .terminal .cmd { color: #ffb347; }
+    .terminal .dim { color: #6b7590; }
+
+    .pulse-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+    .pulse {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 0.85rem 0.9rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .pulse b {
+      display: block;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.15rem;
+    }
+    .pulse span {
+      font-size: 0.72rem;
+      color: #9aa3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .band {
+      border-block: 1px solid var(--line);
+      background: var(--cream);
+      padding: 1rem 0;
+      overflow: hidden;
+    }
+    .marquee {
+      display: flex;
+      gap: 2.5rem;
+      width: max-content;
+      animation: drift 28s linear infinite;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .marquee span { white-space: nowrap; }
+    .marquee em { font-style: normal; color: var(--ink); }
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    section { padding: 4.25rem 0; }
+    .section-head {
+      max-width: 38rem;
+      margin-bottom: 2.25rem;
+    }
+    .section-head h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 0.65rem;
+    }
+    .section-head p { color: var(--muted); font-size: 1.05rem; }
+
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.1rem;
+    }
+    .card {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.3rem 1.45rem;
+      box-shadow: 0 1px 0 rgba(255,255,255,0.8) inset;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .card:hover {
+      border-color: color-mix(in srgb, var(--teal) 45%, var(--line));
+      transform: translateY(-2px);
+    }
+    .icon-blob {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 1rem;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .icon-blob.ember { background: #ffe8df; color: var(--ember-deep); }
+    .icon-blob.ink { background: #e8ebf2; color: var(--ink); }
+    .card h3 {
+      font-size: 1.12rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+    .card p { color: var(--muted); font-size: 0.95rem; }
+
+    .flow {
+      background: var(--ink);
+      color: var(--cream);
+      border-radius: 32px;
+      padding: 2.5rem 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .flow::before {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      right: -60px;
+      top: -80px;
+      background: radial-gradient(circle, rgba(26,155,142,0.35), transparent 65%);
+      pointer-events: none;
+    }
+    .flow .section-head { margin-bottom: 2rem; }
+    .flow .section-head p { color: #9aa3b8; }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 1.15rem 1.1rem 1.25rem;
+    }
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ember);
+      margin-bottom: 0.55rem;
+      letter-spacing: 0.08em;
+    }
+    .step h3 {
+      font-size: 1.02rem;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .step p { font-size: 0.88rem; color: #9aa3b8; }
+
+    .manifesto {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: stretch;
+    }
+    .quote-block {
+      background: linear-gradient(160deg, #ffe8df, var(--cream) 55%);
+      border-radius: 28px;
+      padding: 2rem 1.85rem;
+      border: 1px solid #ffd2c0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 280px;
+    }
+    .quote-block blockquote {
+      font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+      line-height: 1.3;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+    .quote-block cite {
+      margin-top: 1.5rem;
+      font-style: normal;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+    .feature-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1rem;
+      align-items: start;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 1rem 1.1rem;
+    }
+    .check {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .feature-row h3 { font-size: 1rem; margin-bottom: 0.2rem; }
+    .feature-row p { font-size: 0.9rem; color: var(--muted); }
+
+    .cta {
+      text-align: center;
+      padding: 3.5rem 2rem;
+      border-radius: 32px;
+      background:
+        radial-gradient(ellipse 80% 80% at 20% 0%, rgba(255,92,43,0.18), transparent 50%),
+        radial-gradient(ellipse 70% 70% at 90% 100%, rgba(26,155,142,0.2), transparent 45%),
+        var(--cream);
+      border: 1px solid var(--line);
+    }
+    .cta h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+    .cta p {
+      color: var(--muted);
+      max-width: 32rem;
+      margin: 0 auto 1.5rem;
+    }
+    .cta .hero-actions { justify-content: center; }
+
+    footer.site {
+      padding: 2.5rem 0 2.75rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      align-items: center;
+    }
+    .foot-links { display: flex; gap: 1.25rem; }
+    .foot-links a:hover { color: var(--ink); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .manifesto { grid-template-columns: 1fr; }
+      .why-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .nav-links .hide-sm { display: none; }
+      .pulse-strip { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .steps { grid-template-columns: 1fr; }
+      .wrap { width: min(1120px, calc(100% - 1.5rem)); }
+      .hero { padding-top: 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Diode Vibe home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Diode Vibe
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="hide-sm" href="#why">Why it rocks</a>
+        <a class="hide-sm" href="#flow">How it ships</a>
+        <a class="hide-sm" href="#proof">Proof</a>
+        <a class="btn btn-primary" href="#cta">Try the vibe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">Built for builders who hate waiting</div>
+          <h1>Your idea. One session. <em>Actually live.</em></h1>
+          <p class="lede">
+            Diode Vibe is the creative deploy loop that turns a brief into a real site on the Diode network —
+            workspace files, honest manifests, and a push that lands on <strong>127.0.0.1</strong> the right way.
+            No theater. Just ship.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-ember" href="#cta">Feel the deploy rush</a>
+            <a class="btn btn-ghost" href="#flow">See the flow</a>
+          </div>
+          <div class="trust-row">
+            <span><strong>Static</strong> · Node · Python stacks</span>
+            <span><strong>Session-scoped</strong> workspaces</span>
+            <span><strong>Diode-native</strong> delivery</span>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Deploy preview">
+          <div class="terminal" role="img" aria-label="Terminal showing a successful Diode Vibe deploy">
+            <div class="terminal-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <pre><span class="dim"># vibe session · static · port 8004</span>
+<span class="cmd">→</span> file_create index.html
+<span class="ok">✓</span> wrote showcase (inline styles, real SVG vibes)
+<span class="cmd">→</span> vibe_deploy
+<span class="ok">✓</span> deploy_effect: <span class="ok">deployed</span>
+<span class="dim">listening 127.0.0.1:8004 · diode push ok</span></pre>
+          </div>
+          <div class="pulse-strip">
+            <div class="pulse"><b>1 shot</b><span>Author → live</span></div>
+            <div class="pulse"><b>0.0.0.0</b><span>Never bind that</span></div>
+            <div class="pulse"><b>MCP</b><span>Tools that mean it</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <div class="band" aria-hidden="true">
+      <div class="marquee">
+        <span>Session workspaces</span>
+        <span><em>Honest start_command</em></span>
+        <span>Static · Node · Python</span>
+        <span><em>deploy_effect: deployed</em></span>
+        <span>Diode network</span>
+        <span><em>No mystery middlemen</em></span>
+        <span>SVG-first assets</span>
+        <span><em>Bind 127.0.0.1 only</em></span>
+        <span>Session workspaces</span>
+        <span><em>Honest start_command</em></span>
+        <span>Static · Node · Python</span>
+        <span><em>deploy_effect: deployed</em></span>
+        <span>Diode network</span>
+        <span><em>No mystery middlemen</em></span>
+        <span>SVG-first assets</span>
+        <span><em>Bind 127.0.0.1 only</em></span>
+      </div>
+    </div>
+
+    <section id="why">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Why Diode Vibe is unfairly cool</h2>
+          <p>
+            Most “AI website” toys stop at a pretty mock. Vibe closes the loop: author in a real workspace,
+            respect the manifest, push to a project that actually exists on your hub.
+          </p>
+        </div>
+        <div class="why-grid">
+          <article class="card">
+            <div class="icon-blob" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M4 7h16M4 12h10M4 17h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="18" cy="12" r="2.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <h3>Brief → workspace → live</h3>
+            <p>
+              Operators drop a goal; agents open a session, write real files, and deploy with the same
+              project identity every time. Continuity without clipboard chaos.
+            </p>
+          </article>
+          <article class="card">
+            <div class="icon-blob ember" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3l2.2 6.4H21l-5.2 3.8 2 6.3L12 15.8 6.2 19.5l2-6.3L3 9.4h6.8L12 3z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3>Stacks without the costume party</h3>
+            <p>
+              Static front-ends, Node, or Python — each with a seeded manifest that listens on localhost
+              the way production expects. No fake “serverless” stickers on a broken port.
+            </p>
+          </article>
+          <article class="card">
+            <div class="icon-blob ink" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M7 18v2h10v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Liveness you can trust</h3>
+            <p>
+              Success means <code>deploy_effect: deployed</code> — not a polite no-op because the tree
+              “already matched.” First publish should move electrons, not just git pointers.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="wrap">
+        <div class="flow">
+          <div class="section-head">
+            <h2>Four beats from blank to brilliant</h2>
+            <p>The loop is short on purpose. Friction is the enemy of cool.</p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">01 · SESSION</div>
+              <h3>Open the workspace</h3>
+              <p>Bind the job to a real session and project UUID. No borrowed identities, no ghost folders.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">02 · AUTHOR</div>
+              <h3>Write the whole page</h3>
+              <p>Full HTML in one shot — styles, structure, copy. Assets live in-tree with relative paths.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">03 · MANIFEST</div>
+              <h3>Respect the seed</h3>
+              <p>Hub-seeded <code>http.server</code> on 127.0.0.1:8004 for static. Don’t cosplay as Flask.</p>
+            </div>
+            <div class="step">
+              <div class="step-num">04 · DEPLOY</div>
+              <h3>Push with receipts</h3>
+              <p>Target the right Diode hub, read the log, celebrate only when the effect is deployed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="proof">
+      <div class="wrap manifesto">
+        <div class="quote-block">
+          <blockquote>
+            “Cool isn’t a gradient. Cool is when your site answers on the network you meant to ship to.”
+          </blockquote>
+          <cite>— Someone who has stared at Unknown project_id one too many times</cite>
+        </div>
+        <div class="feature-list">
+          <div class="feature-row">
+            <div class="check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Identity that sticks</h3>
+              <p>Context tokens, deploy project UUIDs, and deployment targets stay literal — so your push hits your hub.</p>
+            </div>
+          </div>
+          <div class="feature-row">
+            <div class="check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Tools with teeth</h3>
+              <p>Session, file create/edit, deploy, revert — the MCP surface is the product, not a side quest.</p>
+            </div>
+          </div>
+          <div class="feature-row">
+            <div class="check" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7.2l2.6 2.6L11 4" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div>
+              <h3>Design that isn’t a clone</h3>
+              <p>This page itself is the demo: warm paper, ember accents, terminal honesty — not another purple SaaS clone.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="cta" id="cta">
+          <h2>Ready to vibe?</h2>
+          <p>
+            Point an agent at a brief, keep the Session config literals sacred, and let Diode Vibe
+            turn “what if” into “it’s up.” That’s the cool part.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-ember" href="#top">Back to the top</a>
+            <a class="btn btn-ghost" href="#flow">Replay the flow</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap foot">
+      <div>
+        <strong style="color:var(--ink)">Diode Vibe</strong> · showcase for project “Testing this out”
+        <div style="margin-top:0.35rem;font-size:0.82rem">Static demo · inline SVG · no third-party image roulette</div>
+      </div>
+      <div class="foot-links">
+        <a href="#why">Why</a>
+        <a href="#flow">Flow</a>
+        <a href="#proof">Proof</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
